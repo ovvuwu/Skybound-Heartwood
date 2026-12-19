@@ -13,6 +13,7 @@ const SEA=Color('7bffdb')
 const SUN=Color('ffdf86')
 func _ready():
 	settings.load('user://touch.cfg')
+	high=settings.get_value('pad','high',false)
 	lefty=settings.get_value('pad','swap',false)
 	large=settings.get_value('pad','large',false)
 	bold=settings.get_value('pad','bold',false)
@@ -21,7 +22,7 @@ func _ready():
 func perf():
 	if g.touch_mode and not 'test' in OS.get_cmdline_user_args():Engine.max_fps=30 if g.eco else 60
 func store():
-	for opt in ['large','bold'] :settings.set_value('pad',opt,get(opt))
+	for opt in ['large','bold','high'] :settings.set_value('pad',opt,get(opt))
 	settings.set_value('pad','swap',lefty)
 	settings.set_value('pad','eco',g.eco)
 	settings.save('user://touch.cfg')
@@ -70,27 +71,29 @@ func _input(e):
 		mouse=e.pressed
 		touch(-1,e.position,e.pressed,false)
 	elif g.touch_mode and mouse and e is InputEventMouseMotion:drag(-1,e.position)
+var high=false
 func layout():
-	var keys={KEY_A:Vector2(116,600),KEY_D:Vector2(271,600),KEY_S:Vector2(161,441),KEY_SPACE:Vector2(1157,557),KEY_SHIFT:Vector2(984,607)}
-	if g.nearby(g.floor_id) or g.hold>0:keys[KEY_E]=Vector2(1025,432)
-	if lefty:
-		for k in keys:keys[k]=Vector2(1280-keys[k].x,keys[k].y)
+	var keys={KEY_A:Vector2(127,566),KEY_D:Vector2(278,566),KEY_SPACE:Vector2(1128,520),KEY_SHIFT:Vector2(952,580)}
+	if (g.nearby(g.floor_id) or g.hold>0) and not (g.roaming and g.exit_id()==9 and g.songs()<3):keys[KEY_E]=Vector2(997,377)
+	for k in keys:
+		if lefty:keys[k].x=1280-keys[k].x
+		if high:keys[k].y-=57
 	return keys
-func radius(k):return (76 if k==KEY_SPACE else (54 if k==KEY_S else 63))+(11 if large else 0)
+func radius(k):return (79 if k==KEY_SPACE else 61)+(10 if large else 0)
 func hit(p):
 	var keys=layout();var best=0;var dist=INF
 	for k in keys:
 		var d=p.distance_to(keys[k])
-		if d<radius(k)+18 and d<dist:best=k;dist=d
+		if d<radius(k)+20 and d<dist:best=k;dist=d
 	return best
 func drag(i,p):
 	if pointer_id==i:g.cursor=p
 	if not g.fingers.has(i):return
-	var k=g.fingers[i]
-	if k in [KEY_A,KEY_D,0]:
-		var v=hit(p)
-		g.fingers[i]=v if v in [KEY_A,KEY_D] else 0
-	elif k in [KEY_S,KEY_E] and hit(p)!=k:g.fingers.erase(i)
+	if g.fingers[i] in [KEY_A,KEY_D,KEY_S,0]:
+		var c=(layout()[KEY_A]+layout()[KEY_D])*.5
+		var d=p-c
+		g.fingers[i]=0 if absf(d.x)>245 else KEY_S if d.y>64 else 0 if absf(d.x)<14 else KEY_A if d.x<0 else KEY_D
+	elif g.fingers[i]==KEY_E and hit(p)!=KEY_E:g.fingers.erase(i)
 func touch(i,p,down,cancel):
 	if not down:
 		g.fingers.erase(i)
@@ -99,6 +102,7 @@ func touch(i,p,down,cancel):
 			if cancel:g.pressed_id=-1
 			else:click(p,false)
 		return
+	if g.state=='atlas' and g.mode=='':click(p,true);return
 	if g.mode in ['pin','list']:click(p,true);return
 	if g.wipe>=0:return
 	if g.mode=='lab':
@@ -106,17 +110,19 @@ func touch(i,p,down,cancel):
 			var ix=clampi(int(p.x/128),0,9)
 			send([KEY_ESCAPE,KEY_LEFT,KEY_RIGHT,KEY_R,KEY_H,KEY_T,KEY_F,KEY_N,KEY_K,KEY_C][ix]);return
 		if g.state=='clear':send(KEY_R);return
+	elif g.state=='run' and p.y<125 and p.x>990:click(p,true);return
 	elif g.state in ['title','menu']:
 		if g.state=='menu' and p.x<154 and p.y<110:send(KEY_ESCAPE)
 		else:click(p,true)
 		return
 	elif g.state=='pause':
-		if p.y>=505 and p.y<=612 and p.x>=158 and p.x<1122:
-			match int((p.x-158)/241):
+		if p.y>=505 and p.y<=612 and p.x>=90 and p.x<1190:
+			match int((p.x-90)/220):
 				0:lefty=not lefty
 				1:large=not large
 				2:bold=not bold
 				3:g.eco=not g.eco
+				4:high=not high
 			store();return
 		if pointer_id==-99:pointer_id=i;click(p,true)
 		return
@@ -139,24 +145,28 @@ func chip(x,y,w,h,s,lit=false):
 	label(s,x,y+h/2+8,21,NAVY if lit else Color.WHITE,w)
 func pad(k,c):
 	var on=g.fingers.values().has(k) or pop.has(k)
-	var r=radius(k)-(5 if on else 0)
+	var r=radius(k)-(6 if on else 0)
 	var col=SUN if k in [KEY_SPACE,KEY_E] else SEA
-	draw_circle(c+Vector2(0,5),r+2,Color(NAVY,0.56))
-	draw_circle(c,r,col if on else Color(NAVY,0.86 if bold else 0.48))
-	draw_arc(c,r-2,0,TAU,52,Color(col,0.95 if bold else 0.75),4,true)
 	var ink=NAVY if on else Color.WHITE
-	if k in [KEY_A,KEY_D,KEY_S,KEY_SPACE]:
-		var a={KEY_A:PI,KEY_D:0.,KEY_S:PI/2,KEY_SPACE:-PI/2}[k]
-		var b=c+Vector2(0,-9 if k==KEY_SPACE else 0)
-		draw_polyline(PackedVector2Array([b+Vector2(-11,-21).rotated(a),b+Vector2(10,0).rotated(a),b+Vector2(-11,21).rotated(a)]),ink,9,true)
-		if k==KEY_SPACE:
-			for j in 2:draw_circle(c+Vector2(j*23-11,28),6,ink if j<2-g.jumps else Color(ink,0.2))
+	if k in [KEY_A,KEY_D]:
+		if on:draw_circle(c,53,col)
+		var signx=1 if k==KEY_D else -1
+		draw_polyline(PackedVector2Array([c+Vector2(-10*signx,-20),c+Vector2(12*signx,0),c+Vector2(-10*signx,20)]),ink,8,true)
+		return
+	draw_circle(c,r+4,Color(NAVY,.90 if bold else .58))
+	draw_circle(c,r-6,col if on else Color(col,.11))
+	draw_arc(c,r,0,TAU,64,Color(col,.87),2.6,true)
+	if k==KEY_SPACE:
+		for j in 2:
+			var b=c+Vector2(0,17*j-12)
+			draw_polyline(PackedVector2Array([b+Vector2(-23,9),b+Vector2(0,-9),b+Vector2(23,9)]),Color(ink,1. if g.jumps<2-j else .25),7,true)
 	elif k==KEY_E:
-		label('HOLD',c.x-r,c.y+8,23,ink,r*2)
-		draw_arc(c,r+5,-PI/2,-PI/2+TAU*g.hold/.48,40,Color.WHITE,6,true)
+		label('GO' if g.exit_id()>=0 and g.roaming else 'OWL',c.x-r,c.y+7,22,ink,r*2)
+		draw_arc(c,r+3,-PI/2,-PI/2+TAU*g.hold/.48,42,SUN,6,true)
 	else:
-		for j in 2:draw_line(c+Vector2(-25+8*j,-18+10*j),c+Vector2(24,-18+10*j),ink,5,true)
-		label('SLIDE',c.x-r,c.y+25,20,ink,r*2)
+		draw_polyline(PackedVector2Array([c+Vector2(-23,-16),c+Vector2(-7,6),c+Vector2(24,6)]),ink,6,true)
+		draw_line(c+Vector2(-25,17),c+Vector2(24,17),ink,3,true)
+		draw_circle(c+Vector2(-5,-16),7,ink)
 func _draw():
 	if not g.touch_mode or g.wipe>=0 or g.mode in ['list','pin']:return
 	if g.mode=='lab':
@@ -168,18 +178,23 @@ func _draw():
 		if g.state=='clear':chip(450,319,380,85,'Complete  /  Tap to retry',true);return
 	elif g.state=='menu':chip(32,28,120,74,'Back');return
 	elif g.state=='pause':
-		var a=['Lefty' if lefty else 'Righty','Large' if large else 'Standard','Bold' if bold else 'Soft','Eco 30' if g.eco else 'Smooth 60']
-		for i in 4:chip(163+241*i,515,231,83,a[i],[lefty,large,bold,g.eco][i])
-		for i in 4:label(['Jump side','Button size','Contrast','Frame cap'][i],163+241*i,640,20,Color.WHITE,231)
+		var a=['Lefty' if lefty else 'Righty','Large' if large else 'Standard','Bold' if bold else 'Soft','Eco 30' if g.eco else 'Smooth 60','Raised' if high else 'Low']
+		for i in 5:chip(94+220*i,515,211,83,a[i],[lefty,large,bold,g.eco,high][i])
+		for i in 5:label(['Jump side','Button size','Contrast','Frame cap','Reach'][i],94+220*i,640,20,Color.WHITE,211)
 		return
 	elif g.state in ['clear','won']:
 		for i in 3:chip(310+i*224,403,212,89,['Map','Retry','Map' if g.state=='won' else 'Next'][i],i==2)
 		return
-	elif g.state in ['dock','run'] and g.wait<=0:
+	elif g.state=='dock' and g.wait<=0:
 		chip(1170,19,90,79,'Back' if g.state=='dock' else 'II')
 	if g.state=='dock':chip(450,597,380,87,'TAP TO WAKE',true)
 	if g.state=='run' and g.wait<=0 and g.kneeling<0:
 		var keys=layout()
+		var c=(keys[KEY_A]+keys[KEY_D])*.5
+		var r=radius(KEY_A)
+		panel(Rect2(c.x-76-r,c.y-r,152+2*r,r*2),Color(NAVY,.88 if bold else .58),int(r))
+		draw_line(c+Vector2(0,-22),c+Vector2(0,20),Color(SEA,.4),2)
+		draw_polyline(PackedVector2Array([c+Vector2(-10,31),c+Vector2(0,40),c+Vector2(10,31)]),SUN if g.held(KEY_S) else SEA,3,true)
 		for k in keys:pad(k,keys[k])
 func label(s,x,y,size,c=Color.WHITE,w=-1):
 	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if w>0 else HORIZONTAL_ALIGNMENT_LEFT,w,size,c)

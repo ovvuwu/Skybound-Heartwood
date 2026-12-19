@@ -1,4 +1,5 @@
 extends Node2D
+var roaming=false
 
 const Atlas=preload('res://bolt.png')
 const Book=preload('res://routes.gd')
@@ -365,9 +366,9 @@ func travel(dt):
 	if pos.y>=684:
 		die()
 		return
-	cam=lerpf(cam,clampf(pos.x-397,0,finish_x()-1000),1-exp(-7*dt))
+	cam=lerpf(cam,clampf(pos.x-(640-150*facing if roaming else 397),0,finish_x()-1000),1-exp(-7*dt))
 	cy=lerpf(cy,minf(0,pos.y-145),1-exp(-10*dt))
-	if pos.x>=finish_x()-110 and floor_id==blocks.size()-1:
+	if not roaming and pos.x>=finish_x()-110 and floor_id==blocks.size()-1:
 		state='portal'
 		entering=0
 		fx(preload('res://warp.wav'),-6)

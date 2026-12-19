@@ -1,4 +1,4 @@
-# Dev-only scene adapter. For release, attach run.gd instead and remove this script.
+# Development adapter. See DESIGN_FA.md before stripping it.
 extends 'res://run.gd'
 const SEAL='72ceddb7ad0d78df6cc5a99c50bbb7ed1a68c8f51b9bb166203ac5a354fb8357'
 const ENTRY_BTN=Rect2(1044,634,212,60)

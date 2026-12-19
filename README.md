@@ -1,7 +1,11 @@
-# Skybound Pocket
+# Skybound: Heartwood | نسخه آزمایشی جهان پیوسته
 
-A 2D forest platformer for Godot 4.8 with ten levels and touch controls.
+در Xogot پوشه را استخراج کنید و project.godot را باز کنید. ورودی پیش‌فرض بازی جهان جدید است. فایل ذخیره این نسخه مستقل از کمپین قدیمی است. برای تست از نمایشگر افقی استفاده کنید. نسخه فعلی گودوت ۴٫۸ است و روی آیفون واقعی هنوز ارزیابی نشده است.
 
-Download the ZIP, extract it and import `project.godot` in Godot or Xogot. Run the main scene in landscape. Xogot on physical iPhone has not been verified.
+- با لمس صفحه ربات را روشن کنید. شست چپ روی نوار جهت حرکت می‌کند؛ برای پایین رفتن از پل‌های یک‌طرفه همان انگشت را به پایین بکشید. سمت راست دو ضربه جداگانه برای پرش و پرش دوم و دکمه کوتاه‌تر برای سرخوردن وجود دارد.
+- کنار جغد OWL را نگه دارید. جلوی گذرگاه GO را نگه دارید و پس از عبور انگشت را بردارید. قطب‌نما نقشه را باز می‌کند. حلقه طلایی نشانه جغد بیدار است. یک مقصد طلایی و سپس Travel to owl را انتخاب کنید.
+- در مکث جای دست، اندازه، وضوح، نرخ فریم و ارتفاع را تنظیم کنید. Return شما را به نقطه امن همان منطقه می‌برد. Home صفحه آغاز را باز می‌کند.
+- Desktop: A/D, S, Space, Shift, hold E, Tab for Atlas, arrows to select, Enter to travel, Esc to pause. F8 previews mobile controls.
+- جغد سه گوشه دلخواه را بیدار کنید. سپس در Sun Belfry از دروازه Rise به First Light بروید و جغد آن را بیدار کنید. بعد از طلوع هم بازگشت و اکتشاف آزاد است.
 
-Move with A/D, jump with Space, slide with Shift and hold E near the owl. See [Mobile controls](Mobile.txt) for touch settings.
+See DESIGN_FA.md for design reasoning, source material and test boundaries.
