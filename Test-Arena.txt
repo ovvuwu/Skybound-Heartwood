@@ -1,0 +1,9 @@
+SKYBOUND • TEST ARENA | DEVELOPMENT BUILD 4.8
+در صفحه عنوان یا نقشه F2 بزنید و رمز شش‌رقمی را با صفحه کلید یا ماوس وارد کنید. قفل محلی برای دسترسی آزمایشی است، نه محافظت از سورس بازی.
+ایستگاه را با کلیک یا جهت‌ها و Enter انتخاب کنید. کنترل بازی مثل کمپین است. ایستگاه ۱ با Space روشن می‌شود. بقیه آماده حرکت هستند. برای خروج از اتاق Esc و برای قفل کردن دوباره Esc بزنید.
+H نمایش نواحی برخورد بر اساس نقطه سفید پای ربات، نه مرز تصویر. قرمز خطر، سبز سطح، طلایی ماشه یا هشدار. بردار زرد سرعت است.
+T سرعت یک چهارم با همان گام فیزیک. F توقف و ادامه. N یک گام فیزیک (یک صد و بیستم ثانیه). K توقف خودکار هنگام مرگ. برای نمایش ادامه انیمیشن F بزنید.
+R بازنشانی زمان و دستگاه‌ها. چپ و راست جابجایی بین اتاق‌ها. C کپی مشخصات آزمایش. برای گزارش ایراد، مشخصات را با توضیح آنچه انتظار داشتید و آنچه رخ داد بفرستید.
+ایستگاه ۲۴ برای آزمایش چک‌پوینت: نزدیک مجسمه E را نیم ثانیه نگه دارید، سپس از آن بگذرید و در گودال بیفتید. بعد از بازگشت Space بزنید. ایستگاه ۲۶ را به سمت راست بروید تا انیمیشن پورتال اجرا شود.
+
+Development: routes.gd is the single registry. Define new one-character device IDs in Book.devices as [title, gap_before_px, gap_after_px]. Widths and campaign IDs are scanned too. New entries appear on next access. Use the same kind in run.gd for terrain, physics and triggers; probes() handles extra debug geometry for custom shapes. No duplicate arena scene required. Release: change run.tscn script from arena.gd to run.gd and exclude arena.gd and this document. Campaign data never needs migration.

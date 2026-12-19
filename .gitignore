@@ -1,0 +1,8 @@
+.godot/
+.env*
+*.keystore
+*.jks
+*.apk
+*.pck
+.DS_Store
+export_credentials.cfg
